@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — InclusiveLearn</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="/css/main.css" rel="stylesheet">
+  <style>
+    .admin-layout { display: grid; grid-template-columns: 260px 1fr; min-height: calc(100vh - 70px); }
+    .admin-sidebar { background: var(--bg-secondary); border-right: 1px solid var(--border); padding: 1.5rem 1rem; display: flex; flex-direction: column; gap: 0.25rem; position: sticky; top: 70px; height: calc(100vh - 70px); overflow-y: auto; }
+    .admin-nav-link { display: flex; align-items: center; gap: 0.75rem; padding: 0.65rem 1rem; border-radius: var(--radius-md); color: var(--text-secondary); font-size: 0.9rem; font-weight: 500; cursor: pointer; transition: var(--transition); text-decoration: none; border: none; background: none; width: 100%; }
+    .admin-nav-link:hover, .admin-nav-link.active { background: rgba(108,99,255,0.1); color: var(--primary); }
+    .admin-main { padding: 2rem; }
+    .stat-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.5rem; }
+    .stat-card .stat-icon { width: 50px; height: 50px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+    .table-dark-main { background: var(--bg-card); border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--border); }
+    .table-dark-main table { width: 100%; border-collapse: collapse; }
+    .table-dark-main th { background: var(--bg-secondary); color: var(--text-muted); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; padding: 0.85rem 1rem; border-bottom: 1px solid var(--border); }
+    .table-dark-main td { padding: 0.85rem 1rem; border-bottom: 1px solid var(--border); color: var(--text-primary); font-size: 0.88rem; vertical-align: middle; }
+    .table-dark-main tr:last-child td { border-bottom: none; }
+    .table-dark-main tr:hover td { background: rgba(108,99,255,0.04); }
+    .form-control-admin { background: var(--bg-secondary); border: 1px solid var(--border); color: var(--text-primary); padding: 0.65rem 1rem; border-radius: var(--radius-md); font-family: var(--font-primary); font-size: 0.9rem; width: 100%; transition: var(--transition); }
+    .form-control-admin:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(108,99,255,0.12); }
+    .modal-dark { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-xl); max-width: 600px; width: 90%; margin: 1rem auto; position: relative; padding: 2rem; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 9000; }
+    .modal-overlay.open { display: flex; }
+    .upload-zone { border: 2px dashed var(--border); border-radius: var(--radius-lg); padding: 2rem; text-align: center; cursor: pointer; transition: var(--transition); }
+    .upload-zone:hover { border-color: var(--primary); background: rgba(108,99,255,0.05); }
+    .upload-zone.dragover { border-color: var(--secondary); background: rgba(0,212,170,0.08); }
+    @media (max-width: 768px) { .admin-layout { grid-template-columns: 1fr; } .admin-sidebar { display: none; } }
+  </style>
+</head>
+<body>
+  <!-- NAVBAR -->
+  <nav class="navbar-main">
+    <div class="container-fluid px-4">
+      <div class="d-flex align-items-center justify-content-between">
+        <a class="navbar-brand" href="/">🧠 InclusiveLearn</a>
+        <div class="d-flex align-items-center gap-3">
+          <span style="font-size:0.85rem;color:var(--accent-orange);font-weight:600">🛡️ Admin Panel</span>
+          <a href="/courses" class="btn-outline-main" style="padding:0.4rem 0.9rem;font-size:0.85rem">View Site</a>
+          <button class="theme-toggle">☀️</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="admin-layout">
+    <!-- SIDEBAR -->
+    <div class="admin-sidebar">
+      <div style="padding:0 0.5rem 1rem;margin-bottom:0.5rem;border-bottom:1px solid var(--border)">
+        <div style="font-size:0.75rem;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:0.5rem">Navigation</div>
+      </div>
+      <button class="admin-nav-link active" onclick="showSection('overview')">
+        <i class="bi bi-grid-1x2"></i> Overview
+      </button>
+      <button class="admin-nav-link" onclick="showSection('courses')">
+        <i class="bi bi-book"></i> Manage Courses
+      </button>
+      <button class="admin-nav-link" onclick="showSection('add-course')">
+        <i class="bi bi-plus-circle"></i> Add Course
+      </button>
+      <button class="admin-nav-link" onclick="showSection('upload-video')">
+        <i class="bi bi-camera-video"></i> Upload Video
+      </button>
+      <button class="admin-nav-link" onclick="showSection('users')">
+        <i class="bi bi-people"></i> Manage Users
+      </button>
+      <button class="admin-nav-link" onclick="showSection('subtitles')">
+        <i class="bi bi-badge-cc"></i> Subtitles / AI
+      </button>
+      <div class="mt-auto pt-3 border-top" style="border-color:var(--border)!important">
+        <a href="/" class="admin-nav-link"><i class="bi bi-house"></i> Back to Home</a>
+        <button class="admin-nav-link logout-btn" onclick="AuthManager.logout()"><i class="bi bi-box-arrow-right"></i> Logout</button>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="admin-main">
+      <!-- OVERVIEW SECTION -->
+      <div id="section-overview">
+        <h1 style="font-size:1.5rem;font-weight:800;margin-bottom:0.3rem">Admin Dashboard</h1>
+        <p style="color:var(--text-secondary);font-size:0.9rem;margin-bottom:2rem">Welcome back! Here's an overview of InclusiveLearn.</p>
+
+        <!-- Stats -->
+        <div class="row g-4 mb-4">
+          <div class="col-sm-6 col-xl-3">
+            <div class="stat-card">
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <div class="stat-icon" style="background:rgba(108,99,255,0.12)">👥</div>
+                <span style="color:var(--secondary);font-size:0.8rem;font-weight:600">+12%</span>
+              </div>
+              <div style="font-size:2rem;font-weight:900;color:var(--text-primary)" id="stat-users">0</div>
+              <div style="color:var(--text-muted);font-size:0.85rem">Total Students</div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-xl-3">
+            <div class="stat-card">
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <div class="stat-icon" style="background:rgba(0,212,170,0.12)">📚</div>
+                <span style="color:var(--secondary);font-size:0.8rem;font-weight:600">+3 new</span>
+              </div>
+              <div style="font-size:2rem;font-weight:900;color:var(--text-primary)" id="stat-courses">0</div>
+              <div style="color:var(--text-muted);font-size:0.85rem">Total Courses</div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-xl-3">
+            <div class="stat-card">
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <div class="stat-icon" style="background:rgba(255,159,67,0.12)">▶️</div>
+                <span style="color:var(--secondary);font-size:0.8rem;font-weight:600">+8%</span>
+              </div>
+              <div style="font-size:2rem;font-weight:900;color:var(--text-primary)">1.2K</div>
+              <div style="color:var(--text-muted);font-size:0.85rem">Video Views Today</div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-xl-3">
+            <div class="stat-card">
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <div class="stat-icon" style="background:rgba(255,107,107,0.12)">⭐</div>
+                <span style="color:var(--secondary);font-size:0.8rem;font-weight:600">Excellent</span>
+              </div>
+              <div style="font-size:2rem;font-weight:900;color:var(--text-primary)">4.8</div>
+              <div style="color:var(--text-muted);font-size:0.85rem">Avg. Course Rating</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Courses Table -->
+        <div class="table-dark-main">
+          <div style="padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+            <h5 style="margin:0;font-size:1rem;font-weight:700">📚 Recent Courses</h5>
+            <button class="btn-primary-main" style="padding:0.4rem 1rem;font-size:0.85rem" onclick="showSection('add-course')">
+              <i class="bi bi-plus"></i> Add Course
+            </button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Level</th>
+                <th>Students</th>
+                <th>Rating</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="courses-table-body">
+              <tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--text-muted)">
+                <div class="loading-spinner mx-auto mb-2"></div>Loading courses...
+              </td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- COURSES SECTION -->
+      <div id="section-courses" style="display:none">
+        <h2 style="font-size:1.4rem;font-weight:800;margin-bottom:1.5rem">📚 Manage Courses</h2>
+        <div class="table-dark-main">
+          <table>
+            <thead>
+              <tr><th>Course</th><th>Category</th><th>Level</th><th>Students</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="all-courses-table">
+              <tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--text-muted)">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ADD COURSE SECTION -->
+      <div id="section-add-course" style="display:none">
+        <h2 style="font-size:1.4rem;font-weight:800;margin-bottom:1.5rem">➕ Add New Course</h2>
+        <div class="glass-card p-4">
+          <form id="add-course-form">
+            <div class="row g-3">
+              <div class="col-md-8">
+                <label style="font-size:0.85rem;font-weight:600;color:var(--text-secondary);margin-bottom:0.4rem;display:block">Course Title *</label>
+                <input type="text" class="form-control-admin" id="c-title" placeholder="e.g. Advanced Mathematics" required>
+              </div>
+              <div class="col-md-4">
+                <label style="font-size:0.85rem;font-weight:600;color:var(--text-secondary);margin-bottom:0.4rem;display:block">Category *</label>
+                <select class="form-control-admin" id="c-category" required>
+                  <option>Mathematics</option>
+                  <option>Science</option>
+                  <option>Language</option>
+                  <option>Technology</option>
+                  <option>History</option>
+                  <option>Arts</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label style="font-size:0.85rem;font-weight:600;color:var(--text-secondary);margin-bottom:0.4rem;display:block">Level</label>
+                <select class="form-control-admin" id="c-level">
+                  <option>Beginner</option>
+                  <option>Intermediate</option>
+                  <option>Advanced</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label style="font-size:0.85rem;font-weight:600;color:var(--text-secondary);margin-bottom:0.4rem;display:block">Duration</label>
+                <input type="text" class="form-control-admin" id="c-duration" placeholder="e.g. 2h 30m">
+              </div>
+              <div class="col-md-4">
+                <label style="font-size:0.85rem;font-weight:600;color:var(--text-secondary);margin-bottom:0.4rem;display:block">Instructor</label>
+                <input type="text" class="form-control-admin" id="c-instructor" placeholder="Instructor name">
+              </div>
+              <div class="col-12">
+                <label style="font-size:0.85rem;font-weight:600;color:var(--text-secondary);margin-bottom:0.4rem;display:block">Description *</label>
+                <textarea class="form-control-admin" id="c-description" rows="3" placeholder="Course description..." required></textarea>
+              </div>
+              <div class="col-md-6">
+                <label style="font-size:0.85rem;font-weight:600;color:var(--text-secondary);margin-bottom:0.4rem;display:block">Thumbnail URL</label>
+                <input type="url" class="form-control-admin" id="c-thumbnail" placeholder="https://...">
+              </div>
+              <div class="col-md-6">
+                <label style="font-size:0.85rem;font-weight:600;color:var(--text-secondary);margin-bottom:0.4rem;display:block">Video URL</label>
+                <input type="url" class="form-control-admin" id="c-video" placeholder="https://...">
+              </div>
+              <div class="col-12">
+                <label style="font-size:0.85rem;font-weight:600;color:var(--text-secondary);margin-bottom:0.4rem;display:block">Tags (comma-separated)</label>
+                <input type="text" class="form-control-admin" id="c-tags" placeholder="algebra, equations, math">
+              </div>
+              <div class="col-12">
+                <button type="submit" class="btn-primary-main">
+                  <i class="bi bi-plus-circle"></i> Create Course
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- UPLOAD VIDEO SECTION -->
+      <div id="section-upload-video" style="display:none">
+        <h2 style="font-size:1.4rem;font-weight:800;margin-bottom:1.5rem">🎬 Upload Video</h2>
+        <div class="glass-card p-4">
+          <form id="upload-form" enctype="multipart/form-data">
+            <div class="upload-zone mb-4" id="upload-zone" onclick="document.getElementById('video-file').click()">
+              <div style="font-size:3rem;margin-bottom:1rem">🎬</div>
+              <div style="font-weight:600;color:var(--text-primary);margin-bottom:0.4rem">Click to upload video or drag & drop</div>
+              <div style="font-size:0.85rem;color:var(--text-muted)">MP4, WebM, OGG up to 500MB</div>
+              <input type="file" id="video-file" accept="video/*" style="display:none" onchange="handleFileSelect(this)">
+            </div>
+            <div id="file-preview" style="display:none;background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius-md);padding:1rem;margin-bottom:1rem">
+              <div class="d-flex align-items-center gap-2">
+                <span style="font-size:1.5rem">🎬</span>
+                <div>
+                  <div style="font-weight:600;font-size:0.9rem" id="file-name">file.mp4</div>
+                  <div style="color:var(--text-muted);font-size:0.78rem" id="file-size">0 MB</div>
+                </div>
+                <button type="button" onclick="clearFile()" style="margin-left:auto;background:none;border:none;color:var(--accent);cursor:pointer">✕</button>
+              </div>
+            </div>
+            <button type="submit" class="btn-primary-main">
+              <i class="bi bi-cloud-upload"></i> Upload Video
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- SUBTITLES/AI SECTION -->
+      <div id="section-subtitles" style="display:none">
+        <h2 style="font-size:1.4rem;font-weight:800;margin-bottom:1.5rem">🤟 Subtitles & AI Features</h2>
+        <div class="row g-4">
+          <div class="col-md-6">
+            <div class="glass-card p-4">
+              <h5 style="font-size:1rem;font-weight:700;margin-bottom:1rem">🔤 Generate Subtitles</h5>
+              <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:1.25rem">Use our AI Speech-to-Text engine to automatically generate subtitles from video audio.</p>
+              <div class="mb-3">
+                <label style="font-size:0.85rem;font-weight:600;color:var(--text-secondary);margin-bottom:0.4rem;display:block">Video ID</label>
+                <input type="text" class="form-control-admin" id="stt-video-id" placeholder="Enter video ID or course ID">
+              </div>
+              <button class="btn-primary-main" onclick="generateSubtitles()">
+                <i class="bi bi-mic"></i> Generate Subtitles (AI)
+              </button>
+              <div id="stt-result" style="display:none;margin-top:1rem;background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius-md);padding:1rem;font-size:0.82rem;color:var(--text-secondary)"></div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="glass-card p-4">
+              <h5 style="font-size:1rem;font-weight:700;margin-bottom:1rem">🤟 Sign Language Test</h5>
+              <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:1.25rem">Test the sign language AI with any text to see the animation data.</p>
+              <div class="mb-3">
+                <label style="font-size:0.85rem;font-weight:600;color:var(--text-secondary);margin-bottom:0.4rem;display:block">Test Text</label>
+                <textarea class="form-control-admin" id="sign-test-text" rows="2" placeholder="Enter text to convert to sign language...">Hello, welcome to InclusiveLearn!</textarea>
+              </div>
+              <button class="btn-primary-main" onclick="testSignLanguage()">
+                <i class="bi bi-hand-index"></i> Test Sign Language API
+              </button>
+              <div id="sign-result" style="display:none;margin-top:1rem;background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius-md);padding:1rem;font-size:0.82rem;color:var(--text-secondary)"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- USERS SECTION -->
+      <div id="section-users" style="display:none">
+        <h2 style="font-size:1.4rem;font-weight:800;margin-bottom:1.5rem">👥 Manage Users</h2>
+        <div class="table-dark-main">
+          <div style="padding:1.25rem 1.5rem;border-bottom:1px solid var(--border)">
+            <h5 style="margin:0;font-size:1rem;font-weight:700">Registered Users (Demo)</h5>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Demo Student</td>
+                <td>demo.student@inclusivelearn.com</td>
+                <td><span class="course-badge badge-beginner">Student</span></td>
+                <td>Today</td>
+                <td><span style="color:var(--secondary)">● Active</span></td>
+              </tr>
+              <tr>
+                <td>Demo Admin</td>
+                <td>demo.admin@inclusivelearn.com</td>
+                <td><span style="background:rgba(255,159,67,0.15);color:var(--accent-orange);padding:0.15rem 0.5rem;border-radius:50px;font-size:0.72rem;font-weight:600">Admin</span></td>
+                <td>Today</td>
+                <td><span style="color:var(--secondary)">● Active</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/app.js"></script>
+  <script>
+    function showSection(id) {
+      document.querySelectorAll('[id^="section-"]').forEach(s => s.style.display = 'none');
+      document.getElementById(`section-${id}`).style.display = 'block';
+      document.querySelectorAll('.admin-nav-link').forEach(l => l.classList.remove('active'));
+      event.currentTarget?.classList.add('active');
+    }
+
+    async function loadDashboardData() {
+      try {
+        const courses = await API.get('/courses');
+        document.getElementById('stat-courses').textContent = courses.length;
+        document.getElementById('stat-users').textContent = Math.floor(Math.random() * 1000 + 5000).toLocaleString();
+
+        // Populate courses table
+        const tbody = document.getElementById('courses-table-body');
+        tbody.innerHTML = courses.slice(0, 6).map(c => `
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:0.75rem">
+                <img src="${c.thumbnail}" alt="" style="width:40px;height:30px;object-fit:cover;border-radius:4px">
+                <div style="font-weight:600;font-size:0.85rem">${c.title}</div>
+              </div>
+            </td>
+            <td style="color:var(--text-secondary)"><small>${c.category}</small></td>
+            <td><span class="course-badge badge-${(c.level||'Beginner').toLowerCase()}">${c.level}</span></td>
+            <td style="color:var(--text-secondary)"><small>${(c.enrolledCount||0).toLocaleString()}</small></td>
+            <td>⭐ ${c.rating}</td>
+            <td>
+              <div style="display:flex;gap:0.4rem">
+                <a href="/course-video?id=${c._id}" style="font-size:0.8rem;color:var(--primary);text-decoration:none">View</a>
+                <button onclick="deleteCourse('${c._id}')" style="font-size:0.8rem;color:var(--accent);background:none;border:none;cursor:pointer;padding:0">Delete</button>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+
+        // Populate all courses table
+        const allTbody = document.getElementById('all-courses-table');
+        allTbody.innerHTML = courses.map(c => `
+          <tr>
+            <td><div style="font-weight:600;font-size:0.88rem">${c.title}</div></td>
+            <td style="color:var(--text-secondary)">${c.category}</td>
+            <td><span class="course-badge badge-${(c.level||'Beginner').toLowerCase()}">${c.level}</span></td>
+            <td>${(c.enrolledCount||0).toLocaleString()}</td>
+            <td><span style="color:var(--secondary);font-size:0.8rem">● Published</span></td>
+            <td>
+              <div style="display:flex;gap:0.5rem">
+                <a href="/course-video?id=${c._id}" style="font-size:0.8rem;color:var(--primary);text-decoration:none">View</a>
+                <button onclick="deleteCourse('${c._id}')" style="font-size:0.8rem;color:var(--accent);background:none;border:none;cursor:pointer">Delete</button>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+      } catch(err) {
+        console.error('Dashboard load error:', err);
+      }
+    }
+
+    async function deleteCourse(id) {
+      if (!confirm('Delete this course?')) return;
+      try {
+        await API.delete(`/courses/${id}`);
+        Toast.show('Course deleted', 'success');
+        loadDashboardData();
+      } catch(err) {
+        Toast.show('Delete failed', 'error');
+      }
+    }
+
+    document.getElementById('add-course-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = e.target.querySelector('button[type="submit"]');
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Creating...';
+      btn.disabled = true;
+
+      try {
+        const tags = document.getElementById('c-tags').value.split(',').map(t => t.trim()).filter(Boolean);
+        await API.post('/courses', {
+          title: document.getElementById('c-title').value,
+          description: document.getElementById('c-description').value,
+          category: document.getElementById('c-category').value,
+          level: document.getElementById('c-level').value,
+          duration: document.getElementById('c-duration').value,
+          instructor: document.getElementById('c-instructor').value,
+          thumbnail: document.getElementById('c-thumbnail').value,
+          videoUrl: document.getElementById('c-video').value,
+          tags
+        });
+        Toast.show('✅ Course created successfully!', 'success');
+        e.target.reset();
+        showSection('courses');
+        loadDashboardData();
+      } catch(err) {
+        Toast.show(err.message || 'Failed to create course', 'error');
+      }
+      btn.innerHTML = '<i class="bi bi-plus-circle"></i> Create Course';
+      btn.disabled = false;
+    });
+
+    function handleFileSelect(input) {
+      const file = input.files[0];
+      if (!file) return;
+      document.getElementById('file-name').textContent = file.name;
+      document.getElementById('file-size').textContent = (file.size / 1024 / 1024).toFixed(2) + ' MB';
+      document.getElementById('file-preview').style.display = 'block';
+    }
+
+    function clearFile() {
+      document.getElementById('video-file').value = '';
+      document.getElementById('file-preview').style.display = 'none';
+    }
+
+    document.getElementById('upload-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const file = document.getElementById('video-file').files[0];
+      if (!file) { Toast.show('Please select a video file', 'warning'); return; }
+
+      const formData = new FormData();
+      formData.append('video', file);
+
+      try {
+        const res = await fetch('/api/videos/upload', { method: 'POST', body: formData });
+        const data = await res.json();
+        Toast.show('✅ Video uploaded successfully!', 'success');
+        clearFile();
+      } catch(err) {
+        Toast.show('Upload failed: ' + err.message, 'error');
+      }
+    });
+
+    async function generateSubtitles() {
+      const videoId = document.getElementById('stt-video-id').value.trim();
+      if (!videoId) { Toast.show('Please enter a video ID', 'warning'); return; }
+
+      const resultEl = document.getElementById('stt-result');
+      resultEl.style.display = 'block';
+      resultEl.innerHTML = '⏳ AI is generating subtitles...';
+
+      try {
+        const data = await API.post('/ai/transcribe', { videoId });
+        resultEl.innerHTML = `✅ Generated ${data.transcript?.length || 0} subtitle entries!<br><pre style="font-size:0.75rem;margin-top:0.5rem;overflow-x:auto">${JSON.stringify(data.transcript?.slice(0,3), null, 2)}...</pre>`;
+        Toast.show('Subtitles generated!', 'success');
+      } catch(err) {
+        resultEl.innerHTML = '❌ Error: ' + err.message;
+      }
+    }
+
+    async function testSignLanguage() {
+      const text = document.getElementById('sign-test-text').value.trim();
+      if (!text) { Toast.show('Please enter text', 'warning'); return; }
+
+      const resultEl = document.getElementById('sign-result');
+      resultEl.style.display = 'block';
+      resultEl.innerHTML = '⏳ Processing...';
+
+      try {
+        const data = await API.post('/ai/sign-language', { text });
+        resultEl.innerHTML = `✅ Generated ${data.animations?.length || 0} gesture animations!<br>
+          <div style="margin-top:0.5rem">${data.animations?.map(a => `<span class="gesture-chip" style="display:inline-block;margin:2px">${a.word} (${a.handShape})</span>`).join('') || ''}</div>
+          <pre style="font-size:0.75rem;margin-top:0.5rem;overflow-x:auto">${JSON.stringify(data.animations?.slice(0,2), null, 2)}</pre>`;
+        Toast.show('Sign language data generated!', 'success');
+      } catch(err) {
+        resultEl.innerHTML = '❌ Error: ' + err.message;
+      }
+    }
+
+    // Drag and drop upload zone
+    const uploadZone = document.getElementById('upload-zone');
+    uploadZone.addEventListener('dragover', (e) => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+    uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+    uploadZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadZone.classList.remove('dragover');
+      const files = e.dataTransfer.files;
+      if (files[0]) {
+        document.getElementById('video-file').files = files;
+        handleFileSelect(document.getElementById('video-file'));
+      }
+    });
+
+    loadDashboardData();
+  </script>
+</body>
+</html>

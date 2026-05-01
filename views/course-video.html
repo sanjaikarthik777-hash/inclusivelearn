@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Watch Course — InclusiveLearn</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="/css/main.css" rel="stylesheet">
+  <link href="/css/video-player.css" rel="stylesheet">
+</head>
+<body>
+  <!-- NAVBAR -->
+  <nav class="navbar-main" style="padding:0.6rem 0">
+    <div class="container-fluid px-4">
+      <div class="d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center gap-3">
+          <a href="/courses" class="btn-outline-main" style="padding:0.4rem 0.9rem;font-size:0.85rem">
+            <i class="bi bi-arrow-left"></i> Courses
+          </a>
+          <span class="navbar-brand" style="font-size:1.2rem">🧠 InclusiveLearn</span>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <span style="font-size:0.85rem;color:var(--text-muted)" id="course-title-nav">Loading...</span>
+          <button class="theme-toggle">☀️</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- VOICE COMMAND FEEDBACK -->
+  <div id="voice-command-feedback" style="position:fixed;top:80px;left:50%;transform:translateX(-50%);background:rgba(108,99,255,0.9);color:white;padding:0.5rem 1.5rem;border-radius:50px;font-size:0.9rem;font-weight:600;z-index:9999;opacity:0;transition:opacity 0.3s ease;pointer-events:none;"></div>
+
+  <!-- MAIN LAYOUT -->
+  <div class="video-page-wrapper">
+    <div class="container-xl">
+      <!-- ACCESSIBILITY BAR -->
+      <div class="accessibility-bar mb-3">
+        <button class="access-mode-btn" id="subtitle-toggle-main" title="Toggle Subtitles">
+          <i class="bi bi-badge-cc"></i> Subtitles
+        </button>
+        <button class="access-mode-btn deaf-mode-btn" id="deaf-mode-btn" data-access="deafMode">
+          🤟 Deaf Mode
+        </button>
+        <button class="access-mode-btn" id="audio-mode-btn" title="Audio Mode for Blind Students">
+          <div class="audio-waveform" id="audio-waveform">
+            <div class="wave-bar" style="height:40%"></div>
+            <div class="wave-bar" style="height:70%"></div>
+            <div class="wave-bar" style="height:100%"></div>
+            <div class="wave-bar" style="height:60%"></div>
+            <div class="wave-bar" style="height:40%"></div>
+          </div>
+          🔊 Audio Mode
+        </button>
+        <button class="access-mode-btn" id="voice-cmd-btn" title="Voice Commands">
+          <i class="bi bi-mic"></i> Voice Commands
+        </button>
+        <button class="access-mode-btn" id="read-content-btn" title="Read Page Content">
+          <i class="bi bi-volume-up"></i> Read Content
+        </button>
+        <div class="ms-auto d-flex align-items-center gap-2">
+          <button class="access-mode-btn" data-access="highContrast">
+            ◑ Contrast
+          </button>
+          <button class="access-mode-btn" data-access="largeFont">
+            Aᴬ Font
+          </button>
+        </div>
+      </div>
+
+      <!-- VIDEO + AVATAR GRID -->
+      <div class="row g-3 mb-3">
+        <!-- VIDEO SECTION (LEFT / CENTER) -->
+        <div class="col-lg-8">
+          <!-- VIDEO PLAYER -->
+          <div class="video-main-container" id="video-container">
+            <!-- VIDEO ELEMENT -->
+            <video id="main-video" preload="metadata" style="pointer-events:none">
+              <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+              Your browser does not support HTML5 video.
+            </video>
+
+            <!-- SUBTITLE OVERLAY -->
+            <div class="subtitle-overlay" id="subtitle-overlay">
+              <div class="subtitle-text hidden" id="subtitle-text">Subtitles will appear here</div>
+            </div>
+
+            <!-- CUSTOM VIDEO CONTROLS -->
+            <div class="video-controls" id="video-controls">
+              <!-- Progress Bar -->
+              <div class="video-progress-container" id="video-progress-container">
+                <div class="video-progress-bar" id="video-progress-bar">
+                  <div class="video-buffered" id="video-buffered"></div>
+                  <div class="video-progress-fill" id="video-progress-fill"></div>
+                </div>
+              </div>
+
+              <!-- Controls Row -->
+              <div class="controls-row">
+                <div class="controls-left">
+                  <button class="ctrl-btn" id="play-btn" title="Play/Pause (Space)">
+                    <i class="bi bi-play-fill"></i>
+                  </button>
+                  <button class="ctrl-btn" id="prev-10" title="Rewind 10s">
+                    <i class="bi bi-skip-backward-fill"></i>
+                  </button>
+                  <button class="ctrl-btn" id="next-10" title="Forward 10s">
+                    <i class="bi bi-skip-forward-fill"></i>
+                  </button>
+                  <div class="volume-container">
+                    <button class="ctrl-btn" id="mute-btn" title="Mute (M)">
+                      <i class="bi bi-volume-up-fill"></i>
+                    </button>
+                    <input type="range" class="volume-slider" id="volume-slider" min="0" max="1" step="0.05" value="1">
+                  </div>
+                  <span class="time-display" id="time-display">0:00 / 0:00</span>
+                </div>
+                <div class="controls-right">
+                  <button class="ctrl-btn" id="subtitle-toggle" title="Subtitles (C)" style="font-size:0.9rem;width:auto;padding:0 8px;border-radius:4px;border:1px solid rgba(255,255,255,0.3)">CC</button>
+                  <select class="speed-select" id="speed-select" title="Playback Speed">
+                    <option value="0.5">0.5x</option>
+                    <option value="0.75">0.75x</option>
+                    <option value="1" selected>1x</option>
+                    <option value="1.25">1.25x</option>
+                    <option value="1.5">1.5x</option>
+                    <option value="2">2x</option>
+                  </select>
+                  <button class="ctrl-btn" id="fullscreen-btn" title="Fullscreen (F)">
+                    <i class="bi bi-fullscreen"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LESSON INFO -->
+          <div class="lesson-info-card mt-3">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <div>
+                <h1 id="lesson-title" style="font-size:1.25rem;font-weight:800;margin-bottom:0.3rem">Introduction to Algebra</h1>
+                <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
+                  <span style="font-size:0.85rem;color:var(--text-muted)">⭐ 4.8 Rating</span>
+                  <span style="font-size:0.85rem;color:var(--text-muted)" id="lesson-duration">⏱ Loading...</span>
+                  <span style="font-size:0.85rem;color:var(--text-muted)" id="lesson-instructor">👨‍🏫 Loading...</span>
+                </div>
+              </div>
+              <div class="d-flex gap-2">
+                <span class="course-badge badge-beginner" id="course-level">Beginner</span>
+              </div>
+            </div>
+            <p id="lesson-description" style="font-size:0.95rem;color:var(--text-secondary);line-height:1.7">
+              Welcome to this comprehensive lesson on algebra. In this lesson, we'll explore the fundamental concepts of algebraic expressions, variables, and equations. This course features full accessibility support including real-time sign language, subtitles, and audio narration.
+            </p>
+            <!-- Navigation Buttons -->
+            <div class="d-flex justify-content-between align-items-center mt-3 pt-3" style="border-top:1px solid var(--border)">
+              <button class="lesson-nav-btn" id="prev-lesson-btn">
+                <i class="bi bi-arrow-left"></i> Previous Lesson
+              </button>
+              <div style="font-size:0.85rem;color:var(--text-muted)">
+                Lesson <span id="current-lesson-num">1</span> of <span id="total-lessons">8</span>
+              </div>
+              <button class="lesson-nav-btn primary" id="next-lesson-btn">
+                Next Lesson <i class="bi bi-arrow-right"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SIGN LANGUAGE AVATAR PANEL (RIGHT) -->
+        <div class="col-lg-4">
+          <div class="sign-avatar-panel" id="sign-avatar-panel">
+            <!-- Header -->
+            <div class="avatar-panel-header">
+              <div class="avatar-panel-title">
+                🤟 Sign Language
+                <span class="avatar-panel-badge">AI</span>
+              </div>
+              <div class="avatar-status" id="avatar-status">
+                <span class="avatar-status-dot"></span> Ready
+              </div>
+            </div>
+
+            <!-- Avatar Body -->
+            <div id="sign-panel-wrapper" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:1rem">
+              <div class="avatar-display">
+                <div class="avatar-ring" id="avatar-ring"></div>
+                <div class="avatar-body" id="avatar-body">
+                  <!-- SVG Humanoid Avatar -->
+                  <svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg" id="avatar-svg" style="width:90px;height:120px">
+                    <!-- Head -->
+                    <circle cx="50" cy="22" r="16" fill="#FFD5B8" stroke="#6C63FF" stroke-width="1.5"/>
+                    <!-- Face features -->
+                    <circle cx="44" cy="20" r="2.5" fill="#4A42FF"/>
+                    <circle cx="56" cy="20" r="2.5" fill="#4A42FF"/>
+                    <path d="M44 28 Q50 33 56 28" stroke="#6C63FF" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                    <!-- Neck -->
+                    <rect x="46" y="37" width="8" height="8" fill="#FFD5B8"/>
+                    <!-- Body/Torso -->
+                    <path d="M25 55 Q50 42 75 55 L72 95 Q50 100 28 95 Z" fill="#6C63FF"/>
+                    <!-- Arms will be animated via JS -->
+                    <g id="left-arm">
+                      <path d="M28 58 Q18 70 22 85" stroke="#6C63FF" stroke-width="7" stroke-linecap="round" fill="none"/>
+                      <circle cx="22" cy="87" r="5" fill="#FFD5B8"/>
+                    </g>
+                    <g id="right-arm">
+                      <path d="M72 58 Q82 70 78 85" stroke="#6C63FF" stroke-width="7" stroke-linecap="round" fill="none"/>
+                      <circle cx="78" cy="87" r="5" fill="#FFD5B8"/>
+                    </g>
+                    <!-- Legs -->
+                    <path d="M36 95 Q33 115 35 130" stroke="#4A42FF" stroke-width="8" stroke-linecap="round" fill="none"/>
+                    <path d="M64 95 Q67 115 65 130" stroke="#4A42FF" stroke-width="8" stroke-linecap="round" fill="none"/>
+                    <!-- Feet -->
+                    <ellipse cx="35" cy="132" rx="7" ry="4" fill="#2a2a6e"/>
+                    <ellipse cx="65" cy="132" rx="7" ry="4" fill="#2a2a6e"/>
+                    <!-- Highlight on body -->
+                    <path d="M38 52 Q50 47 62 52 Q56 58 50 57 Q44 58 38 52 Z" fill="rgba(255,255,255,0.15)"/>
+                  </svg>
+                  <!-- Emoji Hands overlay for gestures -->
+                  <div class="hands-area">
+                    <div class="hand-left" id="avatar-left-hand" style="font-size:1.4rem;transition:all 0.4s ease">🤲</div>
+                    <div class="hand-right" id="avatar-right-hand" style="font-size:1.4rem;transition:all 0.4s ease">🤲</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Current Gesture Chips -->
+              <div class="gesture-bar" id="gesture-bar">
+                <span class="gesture-chip">neutral</span>
+              </div>
+
+              <!-- Caption -->
+              <div class="avatar-caption" id="avatar-caption">
+                Waiting for video to play...
+              </div>
+
+              <!-- Toggle Button -->
+              <button class="sign-toggle-btn" id="sign-avatar-toggle">🤟 Disable Sign Language</button>
+            </div>
+          </div>
+
+          <!-- LESSONS LIST (Below Avatar) -->
+          <div class="lesson-info-card mt-3">
+            <h6 style="font-weight:700;margin-bottom:1rem;font-size:0.9rem">📋 Course Lessons</h6>
+            <div id="lessons-list" style="max-height:200px;overflow-y:auto">
+              <div style="text-align:center;padding:1rem;color:var(--text-muted);font-size:0.85rem">
+                <div class="loading-spinner mx-auto mb-2"></div>
+                Loading lessons...
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTTOM INFO ROW -->
+      <div class="row g-3">
+        <!-- Progress & Stats -->
+        <div class="col-md-4">
+          <div class="glass-card p-3">
+            <h6 style="font-size:0.85rem;font-weight:700;margin-bottom:0.75rem">📊 Your Progress</h6>
+            <div class="d-flex justify-content-between mb-1" style="font-size:0.82rem;color:var(--text-secondary)">
+              <span>Course Completion</span>
+              <span id="progress-pct">0%</span>
+            </div>
+            <div class="progress-bar-main mb-2">
+              <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+            </div>
+            <div style="font-size:0.78rem;color:var(--text-muted)">Watch more to increase your progress</div>
+          </div>
+        </div>
+        <!-- Accessibility Status -->
+        <div class="col-md-4">
+          <div class="glass-card p-3">
+            <h6 style="font-size:0.85rem;font-weight:700;margin-bottom:0.75rem">♿ Active Features</h6>
+            <div class="d-flex flex-column gap-1">
+              <div class="d-flex align-items-center justify-content-between">
+                <span style="font-size:0.82rem;color:var(--text-secondary)">🤟 Sign Language</span>
+                <span class="badge rounded-pill" id="sign-status" style="background:rgba(0,212,170,0.15);color:var(--secondary);font-size:0.7rem">ON</span>
+              </div>
+              <div class="d-flex align-items-center justify-content-between">
+                <span style="font-size:0.82rem;color:var(--text-secondary)">📝 Subtitles</span>
+                <span class="badge rounded-pill" id="sub-status" style="background:rgba(0,212,170,0.15);color:var(--secondary);font-size:0.7rem">ON</span>
+              </div>
+              <div class="d-flex align-items-center justify-content-between">
+                <span style="font-size:0.82rem;color:var(--text-secondary)">🔊 Audio Narration</span>
+                <span class="badge rounded-pill" id="audio-status" style="background:rgba(108,99,255,0.15);color:var(--primary);font-size:0.7rem">OFF</span>
+              </div>
+              <div class="d-flex align-items-center justify-content-between">
+                <span style="font-size:0.82rem;color:var(--text-secondary)">🎤 Voice Commands</span>
+                <span class="badge rounded-pill" id="voice-status" style="background:rgba(108,99,255,0.15);color:var(--primary);font-size:0.7rem">OFF</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Keyboard Shortcuts -->
+        <div class="col-md-4">
+          <div class="glass-card p-3">
+            <h6 style="font-size:0.85rem;font-weight:700;margin-bottom:0.75rem">⌨️ Keyboard Shortcuts</h6>
+            <div class="d-flex flex-column gap-1">
+              <div class="d-flex justify-content-between" style="font-size:0.78rem">
+                <span style="color:var(--text-secondary)">Play / Pause</span>
+                <kbd style="background:var(--bg-secondary);border:1px solid var(--border);border-radius:4px;padding:1px 6px;font-size:0.75rem;color:var(--text-primary)">Space</kbd>
+              </div>
+              <div class="d-flex justify-content-between" style="font-size:0.78rem">
+                <span style="color:var(--text-secondary)">Seek ±10s</span>
+                <kbd style="background:var(--bg-secondary);border:1px solid var(--border);border-radius:4px;padding:1px 6px;font-size:0.75rem;color:var(--text-primary)">← →</kbd>
+              </div>
+              <div class="d-flex justify-content-between" style="font-size:0.78rem">
+                <span style="color:var(--text-secondary)">Volume</span>
+                <kbd style="background:var(--bg-secondary);border:1px solid var(--border);border-radius:4px;padding:1px 6px;font-size:0.75rem;color:var(--text-primary)">↑ ↓</kbd>
+              </div>
+              <div class="d-flex justify-content-between" style="font-size:0.78rem">
+                <span style="color:var(--text-secondary)">Mute</span>
+                <kbd style="background:var(--bg-secondary);border:1px solid var(--border);border-radius:4px;padding:1px 6px;font-size:0.75rem;color:var(--text-primary)">M</kbd>
+              </div>
+              <div class="d-flex justify-content-between" style="font-size:0.78rem">
+                <span style="color:var(--text-secondary)">Fullscreen</span>
+                <kbd style="background:var(--bg-secondary);border:1px solid var(--border);border-radius:4px;padding:1px 6px;font-size:0.75rem;color:var(--text-primary)">F</kbd>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GLOBAL ACCESSIBILITY BUTTONS -->
+  <div class="accessibility-toolbar">
+    <button class="access-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑<span class="tooltip-text">Scroll Top</span></button>
+    <a href="/ai-tutor" class="access-btn" style="color:var(--text-primary)">🤖<span class="tooltip-text">AI Tutor</span></a>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/app.js"></script>
+  <script src="/js/video-player.js"></script>
+  <script src="/js/sign-avatar.js"></script>
+  <script src="/js/audio-mode.js"></script>
+  <script>
+    // ============================================================
+    // COURSE VIDEO PAGE INITIALIZATION
+    // ============================================================
+    let currentCourse = null;
+    let subtitlesData = [];
+    let player = null;
+
+    // Get course ID from URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const courseId = urlParams.get('id') || 'course001';
+
+    async function initVideoPage() {
+      await loadCourse();
+      await loadSubtitles();
+      initPlayer();
+      setupProgressTracking();
+      bindSkipButtons();
+    }
+
+    async function loadCourse() {
+      try {
+        currentCourse = await API.get(`/courses/${courseId}`);
+        updateCourseUI(currentCourse);
+      } catch(err) {
+        // Default fallback
+        updateCourseUI({
+          title: 'Introduction to Mathematics',
+          description: 'Learn fundamental math concepts with full accessibility support including sign language, subtitles, and audio narration.',
+          instructor: 'Dr. Priya Sharma',
+          duration: '2h 30m',
+          level: 'Beginner',
+          rating: 4.8,
+          videoUrl: 'https://www.w3schools.com/html/mov_bbb.mp4',
+          lessons: [
+            { title: 'Numbers & Operations', duration: '20:00', order: 1 },
+            { title: 'Algebra Basics', duration: '25:00', order: 2 },
+            { title: 'Geometry Fundamentals', duration: '30:00', order: 3 }
+          ]
+        });
+      }
+    }
+
+    function updateCourseUI(course) {
+      document.title = `${course.title} — InclusiveLearn`;
+      document.getElementById('course-title-nav').textContent = course.title;
+      document.getElementById('lesson-title').textContent = course.lessons?.[0]?.title || course.title;
+      document.getElementById('lesson-description').textContent = course.description;
+      document.getElementById('lesson-instructor').textContent = `👨‍🏫 ${course.instructor || 'AI Instructor'}`;
+      document.getElementById('lesson-duration').textContent = `⏱ ${course.duration || 'N/A'}`;
+      document.getElementById('course-level').textContent = course.level || 'Beginner';
+      document.getElementById('course-level').className = `course-badge badge-${(course.level || 'Beginner').toLowerCase()}`;
+
+      // Set video source
+      if (course.videoUrl) {
+        const video = document.getElementById('main-video');
+        video.src = course.videoUrl;
+        video.load();
+      }
+
+      // Update lesson count
+      const lessons = course.lessons || [];
+      document.getElementById('total-lessons').textContent = lessons.length || 1;
+
+      // Render lessons list
+      renderLessons(lessons);
+    }
+
+    function renderLessons(lessons) {
+      const container = document.getElementById('lessons-list');
+      if (!lessons.length) {
+        container.innerHTML = '<p style="font-size:0.82rem;color:var(--text-muted);text-align:center">No lessons available</p>';
+        return;
+      }
+      container.innerHTML = lessons.map((l, i) => `
+        <div class="lesson-item" onclick="switchLesson(${i}, this)" style="display:flex;align-items:center;gap:0.75rem;padding:0.6rem 0.5rem;border-radius:var(--radius-sm);cursor:pointer;transition:var(--transition);border-bottom:1px solid var(--border);${i===0?'background:rgba(108,99,255,0.1);':''}">
+          <div style="width:28px;height:28px;border-radius:50%;background:${i===0?'var(--gradient-primary)':'var(--bg-secondary)'};display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;color:${i===0?'white':'var(--text-muted)'};flex-shrink:0">${i+1}</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:0.82rem;font-weight:600;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l.title}</div>
+            <div style="font-size:0.72rem;color:var(--text-muted)">${l.duration || '0:00'}</div>
+          </div>
+          ${i===0?'<i class="bi bi-play-circle-fill" style="color:var(--primary);font-size:0.9rem"></i>':''}
+        </div>
+      `).join('');
+    }
+
+    function switchLesson(index, el) {
+      document.querySelectorAll('.lesson-item').forEach(item => {
+        item.style.background = 'transparent';
+      });
+      if (el) el.style.background = 'rgba(108,99,255,0.1)';
+
+      const lessons = currentCourse?.lessons || [];
+      const lesson = lessons[index];
+      if (lesson) {
+        document.getElementById('lesson-title').textContent = lesson.title;
+        document.getElementById('current-lesson-num').textContent = index + 1;
+        if (lesson.videoUrl) {
+          const video = document.getElementById('main-video');
+          video.src = lesson.videoUrl;
+          video.load();
+          video.play();
+        }
+      }
+    }
+
+    async function loadSubtitles() {
+      try {
+        const data = await API.get(`/subtitles/${courseId}`);
+        subtitlesData = data.entries || [];
+      } catch(err) {
+        // Use demo subtitles
+        subtitlesData = [
+          { startTime: 0, endTime: 4, text: "Welcome to this inclusive learning lesson.", signData: { gestures: ['welcome'] } },
+          { startTime: 4, endTime: 9, text: "Today we will explore some exciting concepts together.", signData: { gestures: ['explore', 'concept'] } },
+          { startTime: 9, endTime: 14, text: "Every student deserves equal access to education.", signData: { gestures: ['student', 'education'] } },
+          { startTime: 14, endTime: 19, text: "Sign language helps bridge communication barriers.", signData: { gestures: ['sign', 'language'] } },
+          { startTime: 19, endTime: 24, text: "Our AI system translates speech in real time.", signData: { gestures: ['AI', 'translate'] } },
+          { startTime: 24, endTime: 30, text: "Let us begin by understanding the main topic.", signData: { gestures: ['begin', 'understand'] } },
+          { startTime: 30, endTime: 36, text: "Mathematics is the language of the universe.", signData: { gestures: ['math', 'universe'] } },
+          { startTime: 36, endTime: 42, text: "Numbers help us describe patterns in nature.", signData: { gestures: ['number', 'pattern'] } },
+          { startTime: 42, endTime: 48, text: "We will now look at algebraic expressions.", signData: { gestures: ['algebra'] } },
+          { startTime: 48, endTime: 54, text: "An equation shows that two expressions are equal.", signData: { gestures: ['equation', 'equal'] } },
+          { startTime: 54, endTime: 60, text: "Practice makes perfect in mathematics learning.", signData: { gestures: ['practice', 'learning'] } }
+        ];
+      }
+    }
+
+    function initPlayer() {
+      player = new VideoPlayer({
+        videoEl: document.getElementById('main-video'),
+        subtitles: subtitlesData
+      });
+
+      // Bind skip buttons
+      document.getElementById('prev-10')?.addEventListener('click', () => {
+        const v = document.getElementById('main-video');
+        v.currentTime = Math.max(0, v.currentTime - 10);
+      });
+      document.getElementById('next-10')?.addEventListener('click', () => {
+        const v = document.getElementById('main-video');
+        v.currentTime = Math.min(v.duration, v.currentTime + 10);
+      });
+
+      // Sync subtitle toggle status
+      document.getElementById('subtitle-toggle-main').addEventListener('click', () => {
+        document.getElementById('subtitle-toggle')?.click();
+        updateAccessibilityStatus();
+      });
+    }
+
+    function setupProgressTracking() {
+      const video = document.getElementById('main-video');
+      let lastSaved = 0;
+
+      video.addEventListener('timeupdate', () => {
+        if (!video.duration) return;
+        const pct = Math.round((video.currentTime / video.duration) * 100);
+        document.getElementById('progress-fill').style.width = pct + '%';
+        document.getElementById('progress-pct').textContent = pct + '%';
+      });
+    }
+
+    function bindSkipButtons() {
+      const lessons = currentCourse?.lessons || [];
+      let currentLessonIndex = 0;
+
+      document.getElementById('next-lesson-btn').addEventListener('click', () => {
+        currentLessonIndex = Math.min(currentLessonIndex + 1, lessons.length - 1);
+        switchLesson(currentLessonIndex, document.querySelectorAll('.lesson-item')[currentLessonIndex]);
+        Toast.show(`Lesson ${currentLessonIndex + 1}: ${lessons[currentLessonIndex]?.title || 'Next lesson'}`, 'info');
+      });
+
+      document.getElementById('prev-lesson-btn').addEventListener('click', () => {
+        currentLessonIndex = Math.max(currentLessonIndex - 1, 0);
+        switchLesson(currentLessonIndex, document.querySelectorAll('.lesson-item')[currentLessonIndex]);
+        Toast.show(`Lesson ${currentLessonIndex + 1}: ${lessons[currentLessonIndex]?.title || 'Previous lesson'}`, 'info');
+      });
+    }
+
+    function updateAccessibilityStatus() {
+      const isAudioOn = document.getElementById('audio-mode-btn')?.classList.contains('active');
+      const isVoiceOn = document.getElementById('voice-cmd-btn')?.classList.contains('active');
+
+      document.getElementById('audio-status').textContent = isAudioOn ? 'ON' : 'OFF';
+      document.getElementById('audio-status').style.background = isAudioOn ? 'rgba(0,212,170,0.15)' : 'rgba(108,99,255,0.15)';
+      document.getElementById('audio-status').style.color = isAudioOn ? 'var(--secondary)' : 'var(--primary)';
+
+      document.getElementById('voice-status').textContent = isVoiceOn ? 'ON' : 'OFF';
+      document.getElementById('voice-status').style.background = isVoiceOn ? 'rgba(0,212,170,0.15)' : 'rgba(108,99,255,0.15)';
+      document.getElementById('voice-status').style.color = isVoiceOn ? 'var(--secondary)' : 'var(--primary)';
+    }
+
+    // Listen for sign avatar toggle to update status badge
+    document.addEventListener('subtitleUpdate', () => {
+      document.getElementById('sign-status').textContent = 'ON';
+      document.getElementById('sub-status').textContent = 'ON';
+    });
+
+    // Start the page
+    initVideoPage();
+  </script>
+</body>
+</html>
